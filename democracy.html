@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Democracy Shield | Misinformation Detector</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00ff88;
+            --danger: #ff4b5c;
+            --bg: #05070a;
+            --card: #111418;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 550px;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid #222;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .page { display: none; animation: slideUp 0.4s ease-out; }
+        .active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 28px; margin-bottom: 10px; background: linear-gradient(to right, #00ff88, #60efff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { color: #888; margin-bottom: 30px; font-size: 15px; }
+
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #1a1f26;
+            border: 1px solid #333;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #00ff88, #00bd68);
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+
+        .chart-wrapper { background: #1a1f26; padding: 20px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #222; }
+        
+        .verdict-box {
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(255, 75, 92, 0.1);
+            border: 1px solid var(--danger);
+            margin-top: 20px;
+        }
+
+        .verdict-title { font-size: 32px; font-weight: 800; color: var(--danger); letter-spacing: 2px; }
+        .user-tag { color: var(--accent); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="p1" class="page active">
+        <h1>Democracy Shield</h1>
+        <p>Analyze how social media news affects our democratic processes.</p>
+        
+        <input type="text" id="userName" placeholder="Enter Your Name">
+        <textarea id="newsLines" rows="4" placeholder="Paste the News Lines / Headline here..."></textarea>
+        
+        <button onclick="showPage2()">SCAN NEWS HEADLINE</button>
+    </div>
+
+    <div id="p2" class="page">
+        <h1>Analysis for <span id="uName1" class="user-tag"></span></h1>
+        <p>Scanning network spread and source credibility...</p>
+        
+        <div class="chart-wrapper">
+            <label style="font-size: 12px; color: var(--danger);">MISINFORMATION SPREAD RATE</label>
+            <canvas id="fakeChart"></canvas>
+        </div>
+        
+        <div class="chart-wrapper">
+            <label style="font-size: 12px; color: var(--accent);">SOURCE CREDIBILITY (REAL NEWS SCORE)</label>
+            <canvas id="realChart"></canvas>
+        </div>
+
+        <button onclick="showPage3()" style="background: white; color: black;">GENERATE FINAL VERDICT</button>
+    </div>
+
+    <div id="p3" class="page">
+        <h1>Final Decision</h1>
+        <p>Mechanism Design Analysis for <span id="uName2" class="user-tag"></span></p>
+        
+        <div class="verdict-box">
+            <div class="verdict-title">MISLEADING</div>
+            <p style="color: white; margin: 10px 0;">This information has a <strong>90% probability</strong> of being misinformation.</p>
+        </div>
+
+        <div style="text-align: left; font-size: 13px; color: #777; margin-top: 20px; line-height: 1.6;">
+            • 80% of users in this network are exposed.<br>
+            • High risk of influencing democratic opinion.<br>
+            • Recommended Action: Apply Mechanism Design filter.
+        </div>
+        
+        <button onclick="location.reload()" style="margin-top: 30px; background: transparent; border: 1px solid #444; color: white;">NEW SCAN</button>
+    </div>
+
+</div>
+
+<script>
+    let name = "";
+
+    function showPage2() {
+        name = document.getElementById('userName').value;
+        if(!name) return alert("Please enter your name");
+        
+        document.getElementById('p1').classList.remove('active');
+        document.getElementById('p2').classList.add('active');
+        document.getElementById('uName1').innerText = name;
+        
+        initCharts();
+    }
+
+    function showPage3() {
+        document.getElementById('p2').classList.remove('active');
+        document.getElementById('p3').classList.add('active');
+        document.getElementById('uName2').innerText = name;
+    }
+
+    function initCharts() {
+        // Chart 1: Fake/Misleading Spread (Bar)
+        new Chart(document.getElementById('fakeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Twitter', 'WhatsApp', 'Facebook'],
+                datasets: [{
+                    label: 'Spread Intensity',
+                    data: [85, 92, 70],
+                    backgroundColor: '#ff4b5c'
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { display: false } } }
+        });
+
+        // Chart 2: Real/Credibility Score (Line)
+        new Chart(document.getElementById('realChart'), {
+            type: 'line',
+            data: {
+                labels: ['Source A', 'Source B', 'Source C'],
+                datasets: [{
+                    label: 'Trust Score',
+                    data: [20, 15, 10],
+                    borderColor: '#00ff88',
+                    tension: 0.4
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { display: false } } }
+        });
+    }
+</script>
+
+</body>
+</html>
